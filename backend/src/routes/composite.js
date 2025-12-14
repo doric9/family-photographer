@@ -6,13 +6,14 @@ import { dirname } from 'path';
 import { v4 as uuidv4 } from 'uuid';
 import { getThemeById } from '../config/themes.js';
 import { createBackground, compositeImages } from '../services/imageProcessor.js';
+import aiGenerator from '../services/aiGenerator.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const router = express.Router();
 
-// Create composite image
+// Create composite image using AI
 router.post('/create', async (req, res) => {
   try {
     const { photos, themeId, options = {} } = req.body;
@@ -34,18 +35,17 @@ router.post('/create', async (req, res) => {
     const width = options.width || 1920;
     const height = options.height || 1280;
 
-    // Create background based on theme
-    const background = await createBackground(theme, width, height);
+    console.log(`🎨 Generating AI family photo with ${photos.length} people in theme: ${theme.name}`);
 
-    // Composite photos onto background
-    const compositeImage = await compositeImages(background, photos, theme, {
+    // Use AI to generate realistic family photo
+    const compositeImage = await aiGenerator.generateFamilyPhoto(photos, theme, {
       width,
       height,
       ...options
     });
 
     // Save the composite image
-    const outputFilename = `composite-${uuidv4()}.jpg`;
+    const outputFilename = `ai-family-${uuidv4()}.jpg`;
     const outputPath = path.join(__dirname, '../../uploads', outputFilename);
 
     await compositeImage
@@ -54,15 +54,17 @@ router.post('/create', async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Composite image created successfully',
+      message: 'AI-generated family photo created successfully',
       image: {
         filename: outputFilename,
         path: `/uploads/${outputFilename}`,
-        theme: theme.name
+        theme: theme.name,
+        aiGenerated: true,
+        provider: process.env.AI_PROVIDER || 'mock'
       }
     });
   } catch (error) {
-    console.error('Composite creation error:', error);
+    console.error('AI composite creation error:', error);
     res.status(500).json({ success: false, error: error.message });
   }
 });

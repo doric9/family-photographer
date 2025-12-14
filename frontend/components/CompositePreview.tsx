@@ -33,8 +33,9 @@ export default function CompositePreview({
       <div className="aspect-video bg-gray-100 rounded-lg flex items-center justify-center mb-4 overflow-hidden">
         {isProcessing ? (
           <div className="text-center">
-            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary-500 mx-auto mb-4"></div>
-            <p className="text-gray-600">Creating your family photo...</p>
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-500 mx-auto mb-4"></div>
+            <p className="text-gray-600 font-semibold">Generating with AI...</p>
+            <p className="text-sm text-gray-500 mt-2">This may take 10-30 seconds</p>
           </div>
         ) : compositeImage ? (
           <img
@@ -67,13 +68,18 @@ export default function CompositePreview({
           <button
             onClick={onCreateComposite}
             disabled={!canCreate || isProcessing}
-            className={`w-full py-3 px-6 rounded-lg font-semibold transition-colors ${
+            className={`w-full py-3 px-6 rounded-lg font-semibold transition-colors flex items-center justify-center gap-2 ${
               canCreate && !isProcessing
-                ? 'bg-primary-500 text-white hover:bg-primary-600'
+                ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600'
                 : 'bg-gray-300 text-gray-500 cursor-not-allowed'
             }`}
           >
-            {isProcessing ? 'Creating...' : 'Create Family Photo'}
+            {!isProcessing && (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            )}
+            {isProcessing ? 'Generating with AI...' : 'Generate Family Photo'}
           </button>
         ) : (
           <>
